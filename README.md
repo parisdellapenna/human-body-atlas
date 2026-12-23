@@ -13,7 +13,7 @@ It is for learning. It does not diagnose anything and it does not replace a doct
 - Descriptions adapted from [Wikipedia](https://en.wikipedia.org/) (CC BY-SA)
 - 3D engine: [three.js](https://threejs.org/) (MIT)
 
-The models were simplified, relabeled and, for the female body, reshaped. The inner ear, the female urethra and most microscopic scenes are simplified drawings made for this atlas.
+The models were simplified, relabeled and, for the female body, reshaped. The inner ear, the female urethra, more than 100 smaller muscles, ligaments, vessels, nerves and glands, and most microscopic scenes are simplified drawings made for this atlas. Nerve supply and spinal levels were written by hand from standard anatomy.
 
 ## License
 
