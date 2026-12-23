@@ -41,6 +41,7 @@ h1{font-size:21px;font-weight:700;line-height:1.05;margin:0 6px 0 0}
 #q{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:#082227;padding:0 14px;font-size:16px}
 #q::placeholder{color:var(--dim)}
 #hits{position:absolute;top:50px;left:0;right:0;max-height:min(60vh,480px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px #0008;padding:6px;z-index:20}
+#hits .meta{margin:0;padding:8px 10px 6px}#hits .note{margin:2px 2px 6px}
 .row{display:block;width:100%;text-align:left;background:none;padding:8px 10px;min-height:44px;line-height:1.25;border-radius:8px}
 .row small{display:block;color:var(--dim);font-size:13.5px}
 .row:hover,.row.on{background:var(--btn)}
@@ -49,7 +50,7 @@ h1{font-size:21px;font-weight:700;line-height:1.05;margin:0 6px 0 0}
 <header>
   <h1>Human body atlas</h1>
   <div class="seg" role="group" aria-label="Body"><button id="sexm" aria-pressed="true">Male</button><button id="sexf" aria-pressed="false">Female</button></div>
-  <div id="find"><input id="q" type="search" placeholder="Search a part, such as kneecap" autocomplete="off" aria-label="Search body parts"><div id="hits" hidden></div></div>
+  <div id="find"><input id="q" type="search" placeholder="Try kneecap or stiff neck" autocomplete="off" aria-label="Search body parts"><div id="hits" hidden></div></div>
 </header>
 <style>
 #rail{grid-area:rail;padding:4px 0 12px max(14px,env(safe-area-inset-left,0px));width:204px;overflow:auto;display:flex;flex-direction:column;gap:4px;z-index:4}
@@ -125,6 +126,6 @@ figcaption{background:var(--btn);padding:8px 11px;font-size:14px}
 <aside id="panel" hidden aria-live="polite"></aside>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<script type="module" src="app.js?v=279fabfe"></script>
+<script type="module" src="app.js?v=a1c9fac9"></script>
 </body>
 </html>
