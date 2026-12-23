@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Human body atlas</title>
+<meta name="description" content="Free 3D human anatomy atlas. Turn male and female bodies, peel them layer by layer from skin to bone, tap any part to read what it is, and zoom down to tissues, cells and DNA.">
+<link rel="canonical" href="https://parisdellapenna.github.io/human-body-atlas/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b2b31'/><g fill='none' stroke='%23ff6b57' stroke-width='7' stroke-linecap='round'><path d='M14 28h36M32 28v13M32 41l-9 14M32 41l9 14'/></g><circle cx='32' cy='15' r='7' fill='%23eef6f5'/></svg>">
+<meta name="theme-color" content="#0b2b31">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Human body atlas">
+<meta property="og:description" content="Turn it, peel it layer by layer, and zoom from skin to cells. Male and female, in 3D.">
+<meta property="og:url" content="https://parisdellapenna.github.io/human-body-atlas/">
+<meta property="og:image" content="https://parisdellapenna.github.io/human-body-atlas/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b2b31;--bg2:#154a52;--panel:#0f363d;--line:#2b5c64;--ink:#eef6f5;--dim:#a9c6c6;--hot:#ff6b57;--sel:#4ff0dc;--btn:#1a4f57}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{background:var(--btn);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#23626b}
+button[aria-pressed=true],button[aria-checked=true]{background:var(--ink);color:#0b2b31;font-weight:600}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+a{color:var(--sel)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template:"top top top" auto "rail stage panel" minmax(0,1fr) "rail tools panel" auto / auto minmax(0,1fr) auto}
+header{grid-area:top;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));z-index:6}
+h1{font-size:21px;font-weight:700;line-height:1.05;margin:0 6px 0 0}
+.seg{display:flex;background:var(--btn);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:none;padding:0 13px}.seg button[aria-pressed=true]{background:var(--ink)}
+#find{position:relative;flex:1 1 210px;max-width:440px;margin-left:auto}
+#q{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:#082227;padding:0 14px;font-size:16px}
+#q::placeholder{color:var(--dim)}
+#hits{position:absolute;top:50px;left:0;right:0;max-height:min(60vh,480px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px #0008;padding:6px;z-index:20}
+.row{display:block;width:100%;text-align:left;background:none;padding:8px 10px;min-height:44px;line-height:1.25;border-radius:8px}
+.row small{display:block;color:var(--dim);font-size:13.5px}
+.row:hover,.row.on{background:var(--btn)}
+</style>
+<div id="app">
+<header>
+  <h1>Human body atlas</h1>
+  <div class="seg" role="group" aria-label="Body"><button id="sexm" aria-pressed="true">Male</button><button id="sexf" aria-pressed="false">Female</button></div>
+  <div id="find"><input id="q" type="search" placeholder="Search a part, such as kneecap" autocomplete="off" aria-label="Search body parts"><div id="hits" hidden></div></div>
+</header>
+<style>
+#rail{grid-area:rail;padding:4px 0 12px max(14px,env(safe-area-inset-left,0px));width:204px;overflow:auto;display:flex;flex-direction:column;gap:4px;z-index:4}
+#app.mic #rail,#app.mic #tools{display:none}
+#rail h2,#layers h2{font-size:14px;font-weight:600;color:var(--dim);margin:4px 2px}
+#rail button{text-align:left;min-height:44px;line-height:1.15;flex:none}
+#stage{grid-area:stage;position:relative;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 42%,var(--bg2),var(--bg) 72%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage.probe canvas{cursor:crosshair}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels svg{position:absolute;inset:0}
+#labels path{fill:none}#labels .lo{stroke:#06222a;stroke-opacity:.45;stroke-width:3}#labels .li{stroke:#eef6f5;stroke-opacity:.72;stroke-width:1}#labels .dt{fill:#eef6f5;stroke:#06222a;stroke-width:1}
+#labels span{position:absolute;left:0;top:0;font-size:14px;font-weight:500;line-height:1.12;color:#fff;text-shadow:0 0 3px #06222a,0 0 3px #06222a,0 0 6px #06222a,0 1px 2px #06222a}
+#labels .tap{pointer-events:auto;cursor:pointer}#labels .tap:hover{text-decoration:underline}#labels .on{color:var(--sel);font-weight:700}
+#labels .pin{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--sel);border:2px solid #06222a;pointer-events:auto;cursor:pointer;min-height:0;padding:0}#labels .far{opacity:.35}
+#tip{position:absolute;pointer-events:none;background:#06222aee;border-radius:7px;padding:4px 9px;font-size:14px;font-weight:600;max-width:260px;z-index:3}
+#load{position:absolute;left:50%;bottom:16px;translate:-50% 0;background:#06222add;border-radius:10px;padding:8px 14px;font-size:14px;width:min(290px,80%);text-align:center;pointer-events:none}
+#load i{display:block;height:4px;background:var(--hot);border-radius:2px;margin-top:6px;width:0}
+#tools{grid-area:tools;display:flex;gap:6px;overflow-x:auto;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:4;scrollbar-width:none}
+#tools button{flex:none}
+#tools button:disabled{opacity:.45;cursor:default}
+#tools button[aria-pressed=true]{background:var(--ink)}
+#tools #probe{background:var(--hot);color:#2a0805;font-weight:700}#tools #probe[aria-pressed=true]{background:#fff}
+#hint{position:absolute;left:50%;top:10px;translate:-50% 0;background:#06222aee;border-radius:10px;padding:9px 14px;font-size:15px;z-index:3;width:max-content;max-width:88%;text-align:center}
+#crumb{position:absolute;left:10px;top:8px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:4}
+#crumb button{min-height:38px;padding:0 12px}
+#slice{position:absolute;left:12px;right:12px;bottom:12px;background:var(--panel);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;z-index:4;max-width:560px}
+#slice input{flex:1 1 180px;height:44px;accent-color:var(--hot)}
+</style>
+<nav id="rail" aria-label="Depth"></nav>
+<main id="stage"><canvas id="c" aria-label="3D body. Drag to turn, pinch or scroll to zoom, tap a part to read about it" tabindex="0"></canvas>
+  <div id="labels"></div><div id="tip" hidden></div><div id="crumb" hidden></div><div id="hint" hidden></div>
+  <div id="load">Loading the body<i></i></div>
+  <div id="slice" hidden><div class="seg" role="group" aria-label="Slice direction"><button data-ax="2" aria-pressed="true">Front</button><button data-ax="0" aria-pressed="false">Side</button><button data-ax="1" aria-pressed="false">Top</button></div><input id="cut" type="range" min="0" max="1000" value="500" aria-label="Slice position"></div>
+
+</main>
+<div id="tools"><button id="probe" aria-pressed="false">I feel something here</button><button id="blayers" aria-pressed="false">Layers</button><button id="bslice" aria-pressed="false">Slice</button><button id="blabels" aria-pressed="true">Names</button><button id="undo" disabled>Undo hide</button><button data-v="0">Front</button><button data-v="180">Back</button><button data-v="90">Left side</button><button data-v="-90">Right side</button><button id="reset">Reset</button><button id="babout">About</button></div>
+<style>
+#panel{grid-area:panel;width:372px;background:var(--panel);overflow:auto;padding:16px 18px calc(24px + env(safe-area-inset-bottom,0px));z-index:5;position:relative;overscroll-behavior:contain}
+#panel h2{font-size:25px;line-height:1.12;margin:0 44px 4px 0;font-weight:700;text-wrap:balance}
+#panel h3{font-size:17px;margin:18px 0 4px}
+#panel p{margin:8px 0}
+.meta{color:var(--dim);font-size:15px;margin:0 0 10px}
+.aka{margin:0 0 2px!important;font-weight:600;color:#ffd9cf}
+.what{font-weight:600}
+.back{margin:0 48px 12px 0}
+.feel{background:#123f47;border-radius:10px;padding:10px 12px}
+.x{position:absolute;right:12px;top:10px;width:44px;padding:0;background:none;font-size:24px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.acts .go{background:var(--hot);color:#2a0805;font-weight:700;flex:1 1 100%}
+.note{background:#4a1f1c;border-radius:10px;padding:10px 12px;font-size:15px}
+details{margin:10px 0;border-top:1px solid var(--line)}summary{cursor:pointer;padding:11px 0;font-weight:600}
+.src{color:var(--dim);font-size:13.5px;margin-top:18px}
+.list{margin:4px -8px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding:7px 0}
+.lay .seg button{padding:0 10px;font-size:14px}
+.lay details{grid-column:1/-1;margin:0;border:0}.lay summary{padding:4px 0;font-weight:500;color:var(--dim);font-size:14.5px}
+figure{margin:12px 0;background:#fff;border-radius:10px;overflow:hidden}figure img{display:block;width:100%;max-height:340px;object-fit:contain}
+figcaption{background:var(--btn);padding:8px 11px;font-size:14px}
+@media(max-width:900px){
+#app{grid-template:"top" auto "stage" minmax(0,1fr) "tools" auto "rail" auto "panel" auto / minmax(0,1fr)}
+#rail{width:auto;flex-direction:row;overflow-x:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));scrollbar-width:none;background:var(--bg)}#rail h2{display:none}
+#rail button{white-space:nowrap}
+#panel{width:auto;height:44vh;border-radius:16px 16px 0 0}
+#app.open #rail,#app.open #tools{display:none}
+#tools{padding-bottom:4px}
+}
+@media(max-width:560px){#labels span{font-size:13px}}
+@media(max-width:520px){h1{font-size:18px;flex:1 1 auto}#find{flex-basis:100%;max-width:none}header{gap:7px}#panel h2{font-size:22px}}
+</style>
+<aside id="panel" hidden aria-live="polite"></aside>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script type="module" src="app.js?v=38c7c35b"></script>
+</body>
+</html>
